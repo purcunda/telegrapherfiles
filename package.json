@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "db:setup": "node scripts/setup.mjs"
+    "db:setup": "node scripts/setup.mjs",
+    "prebuild": "node scripts/setup.mjs --production-only"
   },
   "dependencies": {
     "next": "^15.5.9",
