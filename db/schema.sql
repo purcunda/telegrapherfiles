@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS assets (slug text PRIMARY KEY, title text NOT NULL, category text NOT NULL DEFAULT 'Brochure', published boolean NOT NULL DEFAULT false, active_version uuid, visits bigint NOT NULL DEFAULT 0, updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS versions (id uuid PRIMARY KEY, slug text NOT NULL REFERENCES assets(slug), pathname text NOT NULL UNIQUE, url text NOT NULL, filename text NOT NULL, size bigint NOT NULL, created_by text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS audit_log (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, slug text NOT NULL, action text NOT NULL, actor text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS versions_slug_idx ON versions(slug,created_at DESC);

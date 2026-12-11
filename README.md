@@ -1,27 +1,15 @@
 # Telegrapher Digital Asset Portal
 
-Target domain: https://files.telegrapher.com
+English responsive PDF resource portal and admin. Target: https://files.telegrapher.com.
 
-Initial Next.js application scaffold. This is not yet a production file manager.
+## Setup
+1. Import this repository in Vercel (Next.js). Configure public Vercel Blob and Neon PostgreSQL for this project.
+2. Set DATABASE_URL, BLOB_READ_WRITE_TOKEN, NEXTAUTH_SECRET (strong random secret), GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ADMIN_EMAILS (comma separated approved addresses), EDITOR_EMAILS, NEXTAUTH_URL and PUBLIC_BASE_URL in production. Never commit secrets.
+3. In Google Cloud OAuth configure the exact callback https://files.telegrapher.com/api/auth/callback/google and approved users. Initialize db/schema.sql using the Neon SQL editor or npm run db:setup with DATABASE_URL.
+4. Attach files.telegrapher.com to the existing Vercel project; set only the recommended CNAME in GoDaddy.
+5. Deploy and verify: anonymous /admin denies access, allowlisted Google account can sign in, upload a PDF, publish version, scan QR, replace version, unpublish, verify stable URL and direct URL caveat.
 
-## Local development
+## Scope and limits
+MVP supports public PDFs up to 50 MB, server-authorized direct Blob uploads, allowlisted Google sign-in, permanent slug, version history/publish/rollback, QR PNG/SVG, total link visits, audit records. Admin/editor roles both manage files; user provisioning is via env allowlist. Link visits are not confirmed downloads. Public blob files are accessible by their direct URL even when unpublished; never upload confidential material. File-type validation is not malware scanning. Configure security monitoring, storage cleanup, backups, rate limits and review dependencies before production use. No production services or credentials are assumed.
 
-```sh
-npm install
-npm run dev
-npm run build
-```
-
-## Implementation plan
-
-- English responsive public portal and protected marketing admin.
-- Vercel Blob client uploads authorized on the server; validate type, size and upload ownership.
-- Neon PostgreSQL for assets, immutable versions, active publication pointers and audit records.
-- Auth.js with approved identity provider and explicit admin/editor roles. Fail closed on missing credentials.
-- Stable public slug links, temporary non-cacheable redirects, QR export PNG/SVG.
-- Publication controls, version rollback and link-visit analytics (not verified downloads).
-- Public storage only for intentionally public materials; use private storage if revocation or confidentiality is required.
-- Configure secrets in Vercel only; never commit secrets.
-- Add custom subdomain to the Vercel project, then configure only the required CNAME in external DNS.
-
-No storage, authentication or live deployment has been configured yet.
+Local: npm install; npm run dev; npm run build. 
