@@ -1,3 +1,4 @@
+import {activateScheduled} from '@/lib/enterprise';
 import {db,ready} from '@/lib/db';export const dynamic='force-dynamic';
 // Public homepage only. Other routes inherit the root layout's noindex policy.
 export const metadata={
@@ -7,6 +8,9 @@ export const metadata={
  authors:[{name:'deniz.llc',url:'https://deniz.llc/'}],
  creator:'deniz.llc',
  publisher:'Telegrapher',
+ openGraph:{type:'website',url:'https://files.telegrapher.com/',title:'Telegrapher | Digital Asset Portal',description:'Official brochures, product information and digital resources.',siteName:'Telegrapher',images:[{url:'https://files.telegrapher.com/opengraph-image',width:1200,height:630}]},
+ twitter:{card:'summary_large_image',title:'Telegrapher | Digital Asset Portal',description:'Official brochures and digital resources.',images:['https://files.telegrapher.com/opengraph-image']},
+ other:{'DC.creator':'deniz.llc','DC.publisher':'Telegrapher','DC.identifier':'https://files.telegrapher.com/'},
  robots:{index:true,follow:true}
 };
 const siteCredit={
@@ -20,4 +24,4 @@ const siteCredit={
  creator:{'@type':'Person',name:'deniz.llc',url:'https://deniz.llc/'},
  publisher:{'@type':'Organization',name:'Telegrapher',url:'https://telegrapher.com/'}
 };
-export default async function Home(){let assets=[],unavailable=false;if(ready()){try{assets=await db()`SELECT slug,title,category FROM assets WHERE published AND active_version IS NOT NULL ORDER BY updated_at DESC`}catch{unavailable=true}}return <main><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(siteCredit).replace(/</g,"\\u003c")}}/><section className="hero"><div className="eyebrow"><i/> OFFICIAL RESOURCE HUB</div><h1>Sound.<br/>In <em>detail.</em></h1><p>Explore the official Telegrapher brochures, product information and digital resources.</p></section><section className="panel"><div className="sectionhead"><h2>Resources</h2><span className="eyebrow">{assets.length} AVAILABLE</span></div>{assets.length?assets.map(a=><a className="asset" key={a.slug} href={'/'+a.slug}><div><span className="eyebrow">{a.category} / PDF</span><h3>{a.title}</h3></div><span>Open ↗</span></a>):<div className="empty">{unavailable?'Resources temporarily unavailable.':'New resources will be available here soon.'}</div>}</section></main>}
+export default async function Home(){let assets=[],unavailable=false;if(ready()){try{await activateScheduled();assets=await db()`SELECT slug,title,category FROM assets WHERE published AND active_version IS NOT NULL AND archived_at IS NULL ORDER BY updated_at DESC`}catch{unavailable=true}}return <main><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify([siteCredit,{'@context':'https://schema.org','@type':'SoftwareApplication',name:'Telegrapher Digital Asset Portal',url:'https://files.telegrapher.com/',applicationCategory:'BusinessApplication',operatingSystem:'Web',creator:{'@type':'Person',name:'deniz.llc',url:'https://deniz.llc/'}}]).replace(/</g,"\\u003c")}}/><section className="hero"><div className="eyebrow"><i/> OFFICIAL RESOURCE HUB</div><h1>Sound.<br/>In <em>detail.</em></h1><p>Explore the official Telegrapher brochures, product information and digital resources.</p></section><section className="panel"><div className="sectionhead"><h2>Resources</h2><span className="eyebrow">{assets.length} AVAILABLE</span></div>{assets.length?assets.map(a=><a className="asset" key={a.slug} href={'/'+a.slug}><div><span className="eyebrow">{a.category} / PDF</span><h3>{a.title}</h3></div><span>Open ↗</span></a>):<div className="empty">{unavailable?'Resources temporarily unavailable.':'New resources will be available here soon.'}</div>}</section></main>}

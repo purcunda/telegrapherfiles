@@ -1,0 +1,3 @@
+# Telegrapher Digital Asset Portal
+
+The public homepage lists official published Telegrapher marketing documents. Stable resource URLs can continue to work when an authorized administrator publishes a new PDF version. Telegrapher is the publisher and deniz.llc (https://deniz.llc/) is the portal developer. Management and analytics are not public. The public homepage is https://files.telegrapher.com/ and the brand website is https://telegrapher.com/. This document is an optional discovery aid, not a guarantee of search indexing.

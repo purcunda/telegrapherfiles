@@ -18,3 +18,13 @@ ALTER TABLE visit_events ADD COLUMN IF NOT EXISTS request_kind text;
 ALTER TABLE visit_events ADD COLUMN IF NOT EXISTS geo_quality text;
 ALTER TABLE visit_events ADD COLUMN IF NOT EXISTS agent_quality text;
 CREATE INDEX IF NOT EXISTS visit_events_traffic_date_idx ON visit_events(traffic_class,visited_at DESC);
+
+ALTER TABLE assets ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+CREATE TABLE IF NOT EXISTS campaigns (code text PRIMARY KEY, slug text NOT NULL REFERENCES assets(slug), name text NOT NULL, channel text NOT NULL, created_by text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz, enabled boolean NOT NULL DEFAULT true);
+ALTER TABLE visit_events ADD COLUMN IF NOT EXISTS campaign_code text;
+CREATE INDEX IF NOT EXISTS visit_events_campaign_idx ON visit_events(campaign_code,visited_at DESC);
+CREATE TABLE IF NOT EXISTS publication_requests (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, slug text NOT NULL REFERENCES assets(slug), version_id uuid NOT NULL REFERENCES versions(id), requested_by text NOT NULL, requested_at timestamptz NOT NULL DEFAULT now(), scheduled_at timestamptz, status text NOT NULL DEFAULT 'pending', decided_by text, decided_at timestamptz);
+CREATE INDEX IF NOT EXISTS publication_requests_due_idx ON publication_requests(status,scheduled_at);
+CREATE TABLE IF NOT EXISTS document_index (version_id uuid PRIMARY KEY REFERENCES versions(id), body_text text NOT NULL DEFAULT '', thumbnail text, indexed_at timestamptz NOT NULL DEFAULT now(), page_count integer, partial boolean NOT NULL DEFAULT false, summary text, tags jsonb NOT NULL DEFAULT '[]'::jsonb);
+CREATE INDEX IF NOT EXISTS document_index_search_idx ON document_index USING gin(to_tsvector('simple',body_text));
+CREATE TABLE IF NOT EXISTS managed_editors (email text PRIMARY KEY, enabled boolean NOT NULL, changed_by text NOT NULL, changed_at timestamptz NOT NULL DEFAULT now());

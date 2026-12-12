@@ -1,3 +1,4 @@
+import {activateScheduled} from '@/lib/enterprise';
 import {db,validSlug} from '@/lib/db';
 import {servePdf} from '@/lib/pdf-proxy';
 import {recordVisit} from '@/lib/visits';
@@ -8,11 +9,13 @@ async function serve(req,{params}){
  const {slug}=await params;
  if(!validSlug(slug)||!process.env.DATABASE_URL)return new Response('Resource not found',{status:404,headers:{'Cache-Control':'no-store'}});
  try{
- const sql=db();
- const [asset]=await sql`SELECT v.id,v.url,v.filename FROM assets a JOIN versions v ON v.id=a.active_version AND v.slug=a.slug WHERE a.slug=${slug} AND a.published`;
+ const sql=db();await activateScheduled();
+ const [asset]=await sql`SELECT v.id,v.url,v.filename FROM assets a JOIN versions v ON v.id=a.active_version AND v.slug=a.slug WHERE a.slug=${slug} AND a.published AND a.archived_at IS NULL`;
  if(!asset)return new Response('Resource not found',{status:404,headers:{'Cache-Control':'no-store'}});
+ const code=new URL(req.url).searchParams.get('campaign');let campaign=null;
+ if(code!==null){if(!/^[a-f0-9]{24}$/.test(code))return new Response('Campaign not found',{status:404});const [c]=await sql`SELECT code FROM campaigns WHERE code=${code} AND slug=${slug} AND enabled AND (expires_at IS NULL OR expires_at>now())`;if(!c)return new Response('Campaign expired or unavailable',{status:410,headers:{'Cache-Control':'no-store'}});campaign=c.code}
  const response=await servePdf(req,asset,{download:new URL(req.url).searchParams.get('download')==='1'});
- if(response.status===200||response.status===206){try{await recordVisit(req,slug,asset.id,response.status)}catch(e){console.warn('[visits] recording failed',e?.name||'Error')}}
+ if(response.status===200||response.status===206){try{await recordVisit(req,slug,asset.id,response.status,campaign)}catch(e){console.warn('[visits] recording failed',e?.name||'Error')}}
  return response;
  }catch(e){console.warn('[pdf] unavailable',e?.name||'Error');return new Response('Resource temporarily unavailable',{status:503,headers:{'Cache-Control':'no-store'}})}
 }

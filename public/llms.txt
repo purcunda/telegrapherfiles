@@ -1,0 +1,8 @@
+# Telegrapher Digital Asset Portal
+
+> Official public resource hub for Telegrapher product brochures and documents. Developed by deniz.llc.
+
+- [Resource portal](https://files.telegrapher.com/): Public, published resources.
+- [Telegrapher](https://telegrapher.com/): Brand website.
+- [Developer](https://deniz.llc/): Website development.
+- [Extended description](https://files.telegrapher.com/llms-full.txt)
