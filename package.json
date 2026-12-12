@@ -8,7 +8,7 @@
     "start": "next start",
     "db:setup": "node scripts/setup.mjs",
     "prebuild": "npm run test:analytics && node scripts/prepare-pdf.mjs && node scripts/setup.mjs --production-only",
-    "test:analytics": "node --test tests/visit-parser.test.mjs tests/qr-context.test.mjs"
+    "test:analytics": "node --test tests/visit-parser.test.mjs tests/qr-context.test.mjs tests/pdf-proxy.test.mjs"
   },
   "dependencies": {
     "next": "^15.5.9",

@@ -12,7 +12,7 @@ async function serve(req,{params}){
  if(!validSlug(slug)||!process.env.DATABASE_URL)return new Response('Resource not found',{status:404,headers:{'Cache-Control':'no-store'}});
  try{
  const sql=db();await activateScheduled().catch(e=>console.warn('[schedule] unavailable',e?.name||'Error'));
- const [asset]=await sql`SELECT v.id,v.url,v.filename FROM assets a JOIN versions v ON v.id=a.active_version AND v.slug=a.slug WHERE a.slug=${slug} AND a.published AND a.archived_at IS NULL`;
+ const [asset]=await sql`SELECT v.id,v.url,v.filename,v.size FROM assets a JOIN versions v ON v.id=a.active_version AND v.slug=a.slug WHERE a.slug=${slug} AND a.published AND a.archived_at IS NULL`;
  if(!asset)return new Response('Resource not found',{status:404,headers:{'Cache-Control':'no-store'}});
  const u=new URL(req.url);const code=u.searchParams.get('campaign');let campaign=null;
  if(code!==null){if(!/^[a-f0-9]{24}$/.test(code))return new Response('Campaign not found',{status:404});const [c]=await sql`SELECT code FROM campaigns WHERE code=${code} AND slug=${slug} AND enabled AND (expires_at IS NULL OR expires_at>now())`;if(!c)return new Response('Campaign expired or unavailable',{status:410,headers:{'Cache-Control':'no-store'}});return handoff(req,slug,c.code)}
