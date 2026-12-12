@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "db:setup": "node scripts/setup.mjs",
-    "prebuild": "npm run test:analytics && node scripts/setup.mjs --production-only",
+    "prebuild": "npm run test:analytics && node scripts/prepare-pdf.mjs && node scripts/setup.mjs --production-only",
     "test:analytics": "node --test tests/visit-parser.test.mjs"
   },
   "dependencies": {
@@ -17,6 +17,7 @@
     "next-auth": "^4.24.13",
     "@vercel/blob": "^2.0.0",
     "@neondatabase/serverless": "^1.0.0",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "pdfjs-dist": "^5.4.624"
   }
 }

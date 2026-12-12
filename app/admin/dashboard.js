@@ -1,4 +1,4 @@
-'use client';import {useState,useRef} from 'react';import {useRouter} from 'next/navigation';import {signOut} from 'next-auth/react';import {upload} from '@vercel/blob/client';import QRCode from 'qrcode';
+'use client';import {useState,useRef} from 'react';import {useRouter} from 'next/navigation';import {signOut} from 'next-auth/react';import {upload} from '@vercel/blob/client';import QRCode from 'qrcode';import {indexPdf} from './pdf-indexer';
 export default function Dashboard({assets,versions,user,base}){const router=useRouter();const [busy,setBusy]=useState(false),[msg,setMsg]=useState(''),[slug,setSlug]=useState(''),[title,setTitle]=useState(''),[category,setCategory]=useState('Brochure'),[file,setFile]=useState(null),[progress,setProgress]=useState(null),[stage,setStage]=useState('');const controller=useRef(null);const fileInput=useRef(null);const pending=useRef(null);
 async function post(body){const r=await fetch('/api/assets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||('Save failed: HTTP '+r.status));return data;}
 async function run(fn){setBusy(true);setMsg('');try{await fn();setMsg('Saved successfully. Check the publication / approval status below.');router.refresh()}catch(e){setMsg(e.name==='TimeoutError'?'Request timed out. Refresh the asset list before retrying.':e.message||'Operation failed')}finally{setBusy(false);setStage('');setProgress(null);controller.current=null}}
@@ -29,7 +29,7 @@ run(async()=>{
     }catch(err){if(abort.signal.aborted)throw new Error('Upload canceled or timed out. Please try again.');throw err}finally{clearTimeout(timer);controller.current=null}
   }
   setProgress(100);setStage('Verifying PDF and saving database record…');
-  await post({...metadata,pathname:saved.pathname});
+  const result=await post({...metadata,pathname:saved.pathname});if(result.id){try{setStage('Generating PDF cover and searchable text…');await indexPdf(result.id,file,(i,n)=>setStage('Indexing PDF '+i+'/'+n));}catch(e){console.warn('PDF indexing unavailable; file is saved. Re-index in Document library.');}}
   pending.current=null;setFile(null);if(fileInput.current)fileInput.current.value='';setSlug('');setTitle('');
 })
 }

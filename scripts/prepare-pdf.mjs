@@ -1,0 +1,2 @@
+import {mkdir,copyFile,cp} from 'node:fs/promises';
+const dir=new URL('../public/pdfjs/',import.meta.url);await mkdir(dir,{recursive:true});for(const name of ['pdf.mjs','pdf.worker.mjs'])await copyFile(new URL('../node_modules/pdfjs-dist/build/'+name,import.meta.url),new URL(name,dir));for(const name of ['cmaps','standard_fonts','wasm']){try{await cp(new URL('../node_modules/pdfjs-dist/'+name+'/',import.meta.url),new URL(name+'/',dir),{recursive:true})}catch(e){if(e.code!=='ENOENT')throw e}}

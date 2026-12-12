@@ -8,5 +8,6 @@ Disallow: /
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /pdfjs/
 
 Sitemap: https://files.telegrapher.com/sitemap.xml
