@@ -6,3 +6,25 @@
 .analytics-scroll{overflow-x:auto;margin:24px 0}.analytics-table{border-collapse:collapse;width:100%;min-width:930px;font-size:13px;text-align:left}.analytics-table th{color:#b7c7ac;white-space:nowrap;font-size:11px;text-transform:uppercase;letter-spacing:.05em}.analytics-table th,.analytics-table td{border-bottom:1px solid #343434;padding:14px 10px;vertical-align:top}.analytics-table td small{display:block;color:#aaa;margin-top:5px}.analytics-table td{overflow-wrap:anywhere;max-width:180px}
 
 .analytics-main{max-width:1540px}.analytics-detail{min-width:1760px}.analytics-detail th,.analytics-detail td{min-width:105px;overflow-wrap:normal;word-break:normal}.analytics-detail td:nth-child(2){min-width:160px;overflow-wrap:anywhere}.analytics-detail td:nth-child(11){overflow-wrap:anywhere}.analytics-detail td:nth-child(1){min-width:150px}.analytics-detail td:nth-child(13){min-width:150px}.analytics-detail td:nth-child(14){min-width:150px}.analytics-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.quality-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.quality-grid strong{font-size:32px}.country-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.country-list>div{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid #343434;border-radius:6px}.traffic-label{display:inline-block;padding:5px 8px;border:1px solid #555;border-radius:5px;font-size:12px;color:#d8e3d2}@media(max-width:640px){.analytics-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-stats .panel{padding:12px}.analytics-stats .eyebrow{font-size:10px}}
+
+/* Quantum Sound: scoped to the public resource landing page. */
+.resource-home{max-width:1280px}
+.quantum-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(490px,55vw,640px);padding:72px clamp(24px,4.5vw,64px);background:#090e0c;border:1px solid #2d3c32;border-radius:12px}
+.quantum-copy{position:relative;z-index:2;width:100%;max-width:620px;pointer-events:none}
+.quantum-copy h1{font-size:clamp(74px,10vw,144px);margin:30px 0;letter-spacing:-.083em;line-height:.87}
+.quantum-copy p{color:#c4ccc2;max-width:420px;font-size:18px;margin:0 0 28px}
+.quantum-copy .eyebrow{color:#c2d3ba}
+.quantum-cta{pointer-events:auto;display:inline-flex;gap:30px;align-items:center;padding:15px 18px;border:1px solid #91a78b80;border-radius:5px;background:#17231c9c;color:#e0eddc;text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.13em;transition:background .2s,border-color .2s}
+.quantum-cta:hover{background:#314739;border-color:#b7c7ac}
+.quantum-cta:focus-visible,.quantum-motion:focus-visible{outline:2px solid #d8e3d2;outline-offset:4px}
+.quantum-field{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 75% 52%,#21382b 0%,#0b1510 42%,#090e0c 78%)}
+.quantum-canvas,.quantum-fallback,.quantum-shade{position:absolute;inset:0;width:100%;height:100%;display:block}
+.quantum-field[data-rendered=true] .quantum-fallback{visibility:hidden}
+.quantum-shade{background:linear-gradient(90deg,#090e0cfa 0%,#090e0ce8 24%,#090e0c9e 43%,#090e0c10 70%,transparent 100%),linear-gradient(0deg,#090e0c6b,transparent 22%,transparent 78%,#090e0c40)}
+.quantum-telemetry{position:absolute;right:22px;bottom:25px;color:#b4c9b0;font:10px/1.8 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.1em;text-align:right}
+.quantum-telemetry small{display:block;color:#8da28e;font-size:9px}
+.quantum-live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#c3e3aa;margin-right:5px}
+.quantum-motion{position:absolute;z-index:3;right:22px;top:20px;background:#101b15c9;border:1px solid #536958;color:#c8dbc1;padding:8px 11px;font-size:11px;font-weight:500;border-radius:4px}
+.resource-home #resources{scroll-margin-top:18px}
+@media(max-width:679px){.quantum-hero{align-items:flex-start;min-height:640px;padding:78px 22px 125px}.quantum-copy h1{font-size:clamp(58px,13vw,91px)}.quantum-copy p{font-size:16px;max-width:340px}.quantum-shade{background:linear-gradient(180deg,#090e0cf5 0%,#090e0cda 27%,#090e0c91 45%,transparent 71%,#090e0c55 100%)}.quantum-motion{right:14px;top:14px}.quantum-telemetry{right:14px;bottom:16px;font-size:9px}.quantum-telemetry small{font-size:8px}.quantum-cta{padding:13px 14px;gap:20px}}
+@media(prefers-reduced-motion:reduce){.quantum-cta{transition:none}}
