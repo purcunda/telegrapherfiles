@@ -28,3 +28,6 @@ CREATE INDEX IF NOT EXISTS publication_requests_due_idx ON publication_requests(
 CREATE TABLE IF NOT EXISTS document_index (version_id uuid PRIMARY KEY REFERENCES versions(id), body_text text NOT NULL DEFAULT '', thumbnail text, indexed_at timestamptz NOT NULL DEFAULT now(), page_count integer, partial boolean NOT NULL DEFAULT false, summary text, tags jsonb NOT NULL DEFAULT '[]'::jsonb);
 CREATE INDEX IF NOT EXISTS document_index_search_idx ON document_index USING gin(to_tsvector('simple',body_text));
 CREATE TABLE IF NOT EXISTS managed_editors (email text PRIMARY KEY, enabled boolean NOT NULL, changed_by text NOT NULL, changed_at timestamptz NOT NULL DEFAULT now());
+
+CREATE TABLE IF NOT EXISTS health_checks (slug text PRIMARY KEY REFERENCES assets(slug), checked_at timestamptz NOT NULL DEFAULT now(), status text NOT NULL, http_status integer);
+CREATE TABLE IF NOT EXISTS operations_runs (kind text NOT NULL, period text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(kind,period));

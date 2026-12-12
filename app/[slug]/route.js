@@ -9,7 +9,7 @@ async function serve(req,{params}){
  const {slug}=await params;
  if(!validSlug(slug)||!process.env.DATABASE_URL)return new Response('Resource not found',{status:404,headers:{'Cache-Control':'no-store'}});
  try{
- const sql=db();await activateScheduled();
+ const sql=db();await activateScheduled().catch(e=>console.warn('[schedule] unavailable',e?.name||'Error'));
  const [asset]=await sql`SELECT v.id,v.url,v.filename FROM assets a JOIN versions v ON v.id=a.active_version AND v.slug=a.slug WHERE a.slug=${slug} AND a.published AND a.archived_at IS NULL`;
  if(!asset)return new Response('Resource not found',{status:404,headers:{'Cache-Control':'no-store'}});
  const code=new URL(req.url).searchParams.get('campaign');let campaign=null;

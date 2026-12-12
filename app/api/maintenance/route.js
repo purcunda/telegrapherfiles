@@ -1,0 +1,3 @@
+import {timingSafeEqual} from 'node:crypto';import {runMaintenance} from '@/lib/operations';
+export const maxDuration=120;export const dynamic='force-dynamic';
+export async function GET(req){const secret=process.env.CRON_SECRET;if(!secret||secret.length<16)return new Response('Unavailable',{status:503});const supplied=Buffer.from(req.headers.get('authorization')||''),expected=Buffer.from('Bearer '+secret);if(supplied.length!==expected.length||!timingSafeEqual(supplied,expected))return new Response('Unauthorized',{status:403});try{return Response.json(await runMaintenance(),{headers:{'Cache-Control':'no-store'}})}catch(e){console.warn('[maintenance] failed',e?.name||'Error');return new Response('Maintenance failed',{status:500})}}
