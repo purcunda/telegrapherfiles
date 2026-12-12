@@ -31,3 +31,5 @@ CREATE TABLE IF NOT EXISTS managed_editors (email text PRIMARY KEY, enabled bool
 
 CREATE TABLE IF NOT EXISTS health_checks (slug text PRIMARY KEY REFERENCES assets(slug), checked_at timestamptz NOT NULL DEFAULT now(), status text NOT NULL, http_status integer);
 CREATE TABLE IF NOT EXISTS operations_runs (kind text NOT NULL, period text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(kind,period));
+
+CREATE UNIQUE INDEX IF NOT EXISTS campaigns_share_alias_idx ON campaigns (left(md5(code),20));
