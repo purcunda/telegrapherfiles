@@ -1,0 +1,19 @@
+import {authorized} from '@/lib/auth';
+import {db,validSlug} from '@/lib/db';
+import {redirect} from 'next/navigation';
+export const dynamic='force-dynamic';
+const fmt=new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'medium',timeZone:'Europe/Istanbul'});
+export default async function Analytics({searchParams}){
+ const user=await authorized();if(!user)redirect('/login');if(user.role!=='admin')return <main><h1>Access denied</h1><p>Visitor details are restricted to administrators.</p><a href="/admin">Return to asset manager</a></main>;
+ const p=await searchParams,slug=validSlug(p.slug)?p.slug:'',page=Math.min(10000,Math.max(1,parseInt(p.page,10)||1)),size=50,offset=(page-1)*size;
+ const days=['1','7','30','90'].includes(p.days)?Number(p.days):30;
+ const sql=db();let rows=[],assets=[],stats={total:0,downloads:0,bots:0},error=false;
+ try{
+ assets=await sql`SELECT slug,title FROM assets ORDER BY title`;
+ const [s]=await sql`SELECT count(*)::int AS total,count(*) FILTER (WHERE action='Download request')::int AS downloads,count(*) FILTER (WHERE is_bot)::int AS bots FROM visit_events WHERE visited_at >= now()-make_interval(days=>${days}) AND (${slug}='' OR slug=${slug})`;
+ stats=s;
+ rows=await sql`SELECT e.*,a.title FROM visit_events e JOIN assets a ON a.slug=e.slug WHERE e.visited_at>=now()-make_interval(days=>${days}) AND (${slug}='' OR e.slug=${slug}) ORDER BY e.visited_at DESC,e.id DESC LIMIT ${size} OFFSET ${offset}`;
+ }catch(e){error=true;console.warn('[analytics] unavailable',e?.name||'Error')}
+ const href=n=>'/admin/analytics?'+new URLSearchParams({slug,days:String(days),page:String(n)}).toString();
+ return <main><div className="sectionhead"><div><span className="eyebrow">VISITOR ANALYTICS</span><h1>Link activity.</h1><p>Recorded PDF requests. Time zone: Europe/Istanbul (UTC+3).</p></div><a className="action-link" href="/admin">← Asset manager</a></div><section className="panel"><form method="get"><label>Document<select name="slug" defaultValue={slug}><option value="">All documents</option>{assets.map(a=><option key={a.slug} value={a.slug}>{a.title}</option>)}</select></label><label>Date range<select name="days" defaultValue={String(days)}>{[1,7,30,90].map(n=><option key={n} value={n}>Last {n} {n===1?'day':'days'}</option>)}</select></label><button>Apply filters / refresh</button></form></section><div className="stats">{[['Recorded requests',stats.total],['Download requests',stats.downloads],['Likely automated',stats.bots]].map(([k,v])=><div className="panel" key={k}><div className="eyebrow">{k}</div><strong>{v}</strong></div>)}</div><section className="panel"><h2>Visitor activity</h2><p className="muted">Anonymous request details, not unique people or confirmed completed downloads. Location is approximate. Existing aggregate counts have no historical detail. No raw IP addresses, tracking cookies or visitor identities are stored by this feature.</p>{error?<p>Analytics temporarily unavailable.</p>:<><div className="analytics-scroll"><table className="analytics-table"><thead><tr>{['Date & time','Document','Country / city','Device / OS','Browser','Source','Referrer','Action','Traffic'].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map(r=><tr key={r.id}><td>{fmt.format(new Date(r.visited_at))}</td><td>{r.title}<small>/{r.slug}</small></td><td>{r.country||'Unknown'}<small>{r.city||'Unknown'}</small></td><td>{r.device}<small>{r.os}</small></td><td>{r.browser}</td><td>{r.source}</td><td>{r.referrer_host||'—'}</td><td>{r.action}</td><td>{r.is_bot?'Likely bot':'Unclassified'}</td></tr>)}</tbody></table>{!rows.length&&<p>No detailed visits recorded in this period.</p>}</div><div className="sectionhead"><span>Page {page} · {stats.total} records</span><div className="actions">{page>1&&<a className="action-link" href={href(page-1)}>Previous</a>}{offset+rows.length<stats.total&&<a className="action-link" href={href(page+1)}>Next</a>}</div></div></>}</section></main>
+}
