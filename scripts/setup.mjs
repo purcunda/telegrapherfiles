@@ -10,7 +10,7 @@ const sql = neon(process.env.DATABASE_URL);
 const statements = (await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')).split(';').map(s => s.trim()).filter(Boolean);
 try {
   await sql.transaction(statements.map(statement => sql.query(statement)));
-  console.log('Database schema ready: assets, versions, audit_log.');
+  console.log('Database schema ready: assets, versions, audit_log, visit_events and analytics columns.');
 } catch {
   console.error('Database initialization failed. Check the Neon connection and schema permissions.');
   process.exit(1);
