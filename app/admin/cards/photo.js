@@ -1,11 +1,18 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function Photo({ hasPhoto }) {
   const [photo, setPhoto] = useState('');
   const [busy, setBusy] = useState(false);
   const input = useRef(null);
+
+  useEffect(() => {
+    const form = input.current.form;
+    const clear = () => setPhoto('');
+    form.addEventListener('reset', clear);
+    return () => form.removeEventListener('reset', clear);
+  }, []);
 
   // Resize camera images before submitting to stay within the server action body limit.
   async function prepare(event) {

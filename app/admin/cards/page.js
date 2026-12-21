@@ -63,7 +63,7 @@ export default async function Cards({ searchParams }) {
     {error && <p role="alert">{error === 'conflict' ? 'Link already in use or card missing.' : 'Check the contact details and link ending. The name team is reserved.'}</p>}
     <section className="panel">
       <h2>New contact</h2>
-      <CardForm/>
+      <CardForm key={typeof saved === 'string' ? saved : 'new-card'}/>
     </section>
     <section className="panel">
       <h2>Team</h2>
