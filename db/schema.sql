@@ -71,3 +71,7 @@ ALTER TABLE card_events ADD CONSTRAINT card_events_action_check CHECK (
 );
 ALTER TABLE card_events ADD COLUMN IF NOT EXISTS exchange_scope text;
 CREATE INDEX IF NOT EXISTS exchange_scope_expiry ON card_events(visited_at) WHERE exchange_scope IS NOT NULL;
+
+-- NULL means no portrait has been set. An empty string records an explicit removal.
+UPDATE contact_cards SET photo='/erce.webp'
+WHERE slug='erce' AND email='erce@telegrapher.com' AND photo IS NULL;

@@ -25,7 +25,7 @@ export default async function Cards({ searchParams }) {
   if (user.role !== 'admin') return <main>Access denied.</main>;
   const { filter, before } = await searchParams;
   const sql = db();
-  const cards = await sql`SELECT slug,first_name,last_name,title,phone,email,published,photo IS NOT NULL AS has_photo FROM contact_cards ORDER BY first_name,last_name`;
+  const cards = await sql`SELECT slug,first_name,last_name,title,phone,email,published,NULLIF(photo,'') IS NOT NULL AS has_photo FROM contact_cards ORDER BY first_name,last_name`;
   const selected = filter === 'team' || cards.some(c => c.slug === filter) ? filter : '';
   const cursor = typeof before === 'string' && /^\d{1,18}$/.test(before) ? before : null;
   const events = await sql`SELECT * FROM card_events

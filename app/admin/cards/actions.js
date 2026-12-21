@@ -40,7 +40,7 @@ export async function saveCard(form) {
   const sql = db();
   const changed = form.has('edit')
     ? await sql`UPDATE contact_cards SET first_name=${first},last_name=${last},title=${title},
-        photo=CASE WHEN ${form.has('remove_photo')} THEN NULL ELSE COALESCE(${photo},photo) END,
+        photo=CASE WHEN ${form.has('remove_photo')} THEN '' ELSE COALESCE(${photo},photo) END,
         phone=${phone},email=${email},published=${published} WHERE slug=${slug} RETURNING slug`
     : await sql`INSERT INTO contact_cards(slug,first_name,last_name,title,phone,email,published,photo)
         VALUES (${slug},${first},${last},${title},${phone},${email},${published},${photo})
