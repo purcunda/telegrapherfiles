@@ -52,8 +52,8 @@
 .identity { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0 12px 32px; }
 .identity h1 { font-size: 26px; line-height: 1.25; letter-spacing: normal; margin: 0 0 4px; }
 .identity p { font: inherit; line-height: 1.4; margin: 0; color: inherit; }
-.identity a { display: grid; place-items: center; width: 86px; height: 52px; border-radius: 8px; background: white; flex: none; }
-.identity img { width: 54px; height: auto; filter: brightness(0); }
+.identity a { display: grid; place-items: center; width: 86px; height: 52px; border-radius: 8px; background: var(--card-background); flex: none; }
+.identity img { width: 54px; height: auto; filter: brightness(0) invert(1); }
 .buttons { display: grid; gap: 16px; }
 .buttons a, .buttons button {
   display: grid;
