@@ -28,5 +28,5 @@ export async function exchange(previous, form) {
     return { error: 'Check your phone number.' };
   }
   const saved = await logCardEvent(request, slug, 'Exchange', { name, email, phone, company, notes });
-  return saved ? { success: true } : { error: 'Could not share your details. Please try again.' };
+  return saved ? { success: true } : { error: 'Could not share your details. Please try again in a minute.' };
 }
