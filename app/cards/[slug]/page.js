@@ -45,7 +45,7 @@ export default async function Contacts({ params, searchParams }) {
       <p>{card.title} · Telegrapher</p>
       <a className={styles.save} href={`/cards/${slug}/save`}>Save contact ↓</a>
       <ContactLink slug={slug} action="Call" href={'tel:' + dialNumber(card.phone)}>{card.phone}</ContactLink>
-      <ContactLink slug={slug} action="Email" href={'mailto:' + card.email}>{card.email}</ContactLink>
+      <ContactLink slug={slug} action="Email" href={'mailto:' + encodeURIComponent(card.email).replace('%40', '@')}>{card.email}</ContactLink>
       <ContactLink slug={slug} action="Website" href="https://telegrapher.com/">telegrapher.com</ContactLink>
     </section>
   </main>;
