@@ -33,3 +33,28 @@ CREATE TABLE IF NOT EXISTS health_checks (slug text PRIMARY KEY REFERENCES asset
 CREATE TABLE IF NOT EXISTS operations_runs (kind text NOT NULL, period text NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(kind,period));
 
 CREATE UNIQUE INDEX IF NOT EXISTS campaigns_share_alias_idx ON campaigns (left(md5(code),20));
+
+CREATE TABLE IF NOT EXISTS contact_cards (
+  slug text PRIMARY KEY CHECK (slug <> 'team' AND slug ~ '^[a-z0-9][a-z0-9-]{0,59}$'),
+  first_name text NOT NULL,
+  last_name text NOT NULL,
+  title text NOT NULL,
+  phone text NOT NULL,
+  email text NOT NULL,
+  published boolean NOT NULL DEFAULT true
+);
+INSERT INTO contact_cards (slug,first_name,last_name,title,phone,email) VALUES
+  ('emre','Emre','Telci','CTO & Co-Founder','+90 (532) 396 46 86','emre@telegrapher.com'),
+  ('erce','Erce','Kaşlıoğlu','CEO & Founder','+90 (533) 486 86 43','erce@telegrapher.com')
+ON CONFLICT (slug) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS card_events (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  slug text REFERENCES contact_cards(slug),
+  visited_at timestamptz NOT NULL DEFAULT now(),
+  action text NOT NULL CHECK (action IN ('View','Save contact','Call','Email','Website')),
+  country text, region text, city text, device text, browser text, os text,
+  language text, referrer_host text, source text, traffic_class text
+);
+CREATE INDEX IF NOT EXISTS card_events_date ON card_events(visited_at DESC,id DESC);
+CREATE INDEX IF NOT EXISTS card_events_slug_date ON card_events(slug,visited_at DESC,id DESC);

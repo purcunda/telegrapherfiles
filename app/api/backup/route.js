@@ -6,11 +6,12 @@ import {once} from 'node:events';
 export const dynamic='force-dynamic';export const runtime='nodejs';export const maxDuration=120;
 export async function GET(req){
  const user=await authorized();if(user?.role!=='admin')return new Response('Unauthorized',{status:403});
- try{const sql=db();const [assets,versions,campaigns,requests,audit,editors,visits,indexes,health]=await sql.transaction([
- sql`SELECT * FROM assets`,sql`SELECT * FROM versions`,sql`SELECT * FROM campaigns`,sql`SELECT * FROM publication_requests`,sql`SELECT * FROM audit_log`,sql`SELECT * FROM managed_editors`,sql`SELECT * FROM visit_events`,sql`SELECT * FROM document_index`,sql`SELECT * FROM health_checks`],{isolationLevel:'RepeatableRead',readOnly:true});
+ try{const sql=db();const [assets,versions,campaigns,requests,audit,editors,visits,indexes,health,contactCards,cardEvents]=await sql.transaction([
+ sql`SELECT * FROM assets`,sql`SELECT * FROM versions`,sql`SELECT * FROM campaigns`,sql`SELECT * FROM publication_requests`,sql`SELECT * FROM audit_log`,sql`SELECT * FROM managed_editors`,sql`SELECT * FROM visit_events`,sql`SELECT * FROM document_index`,sql`SELECT * FROM health_checks`,
+ sql`SELECT * FROM contact_cards`,sql`SELECT * FROM card_events WHERE visited_at >= now() - interval '90 days'`],{isolationLevel:'RepeatableRead',readOnly:true});
  const total=versions.reduce((s,v)=>s+Number(v.size),0);if(versions.length>100||total>100*1024*1024)return new Response('Manual ZIP limit: 100 versions or 100 MB. Export the manifest and original files separately.',{status:413});
  const safe=s=>String(s).replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,140);
- const manifest={exportedAt:new Date().toISOString(),type:'manual snapshot',assets,versions:versions.map(v=>({...v,backupFile:'pdf/'+v.id+'-'+safe(v.filename)})),campaigns,publicationRequests:requests,audit,managedEditors:editors,visitEvents:visits,documentIndex:indexes,healthChecks:health};
+ const manifest={exportedAt:new Date().toISOString(),type:'manual snapshot',assets,versions:versions.map(v=>({...v,backupFile:'pdf/'+v.id+'-'+safe(v.filename)})),campaigns,publicationRequests:requests,audit,managedEditors:editors,visitEvents:visits,documentIndex:indexes,healthChecks:health,contactCards,cardEvents};
  const archive=archiver('zip',{store:true});const stream=Readable.toWeb(archive);
  const abort=()=>archive.abort();req.signal.addEventListener('abort',abort,{once:true});
  (async()=>{try{archive.append(JSON.stringify(manifest,null,2),{name:'manifest.json'});
