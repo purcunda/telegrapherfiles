@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { authorized } from '@/lib/auth';
+import { dialNumber } from '@/lib/cards';
 import { db } from '@/lib/db';
 
 export async function saveCard(form) {
@@ -17,7 +18,7 @@ export async function saveCard(form) {
   const published = form.has('published');
   const valid = /^[a-z0-9][a-z0-9-]{0,59}$/.test(slug) && slug !== 'team'
     && [first, last, title].every(value => value && value.length <= 100 && !/[\r\n]/.test(value))
-    && /^\+?[0-9 ().-]{7,32}$/.test(phone) && /^\d{7,15}$/.test(phone.replace(/\D/g, ''))
+    && /^\+?[0-9 ().-]{7,32}$/.test(phone) && /^\d{7,15}$/.test(dialNumber(phone).replace('+', ''))
     && email.length <= 254 && /^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email);
   if (!valid) redirect('/admin/cards?error=invalid');
 
