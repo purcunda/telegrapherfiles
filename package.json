@@ -11,6 +11,7 @@
     "test:analytics": "node --test tests/visit-parser.test.mjs tests/qr-context.test.mjs tests/pdf-proxy.test.mjs"
   },
   "dependencies": {
+    "libphonenumber-js": "1.12.33",
     "next": "^15.5.9",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
