@@ -12,6 +12,9 @@
   },
   "dependencies": {
     "libphonenumber-js": "1.12.33",
+    "@fontsource/lato": "5.2.5",
+    "react-icons": "5.5.0",
+    "sharp": "0.34.5",
     "next": "^15.5.9",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",

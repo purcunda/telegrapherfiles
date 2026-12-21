@@ -58,3 +58,22 @@ CREATE TABLE IF NOT EXISTS card_events (
 );
 CREATE INDEX IF NOT EXISTS card_events_date ON card_events(visited_at DESC,id DESC);
 CREATE INDEX IF NOT EXISTS card_events_slug_date ON card_events(slug,visited_at DESC,id DESC);
+
+ALTER TABLE contact_cards ADD COLUMN IF NOT EXISTS photo text;
+ALTER TABLE card_events ADD COLUMN IF NOT EXISTS contact_name text;
+ALTER TABLE card_events ADD COLUMN IF NOT EXISTS contact_email text;
+ALTER TABLE card_events ADD COLUMN IF NOT EXISTS contact_phone text;
+ALTER TABLE card_events ADD COLUMN IF NOT EXISTS company text;
+ALTER TABLE card_events ADD COLUMN IF NOT EXISTS notes text;
+ALTER TABLE card_events DROP CONSTRAINT IF EXISTS card_events_action_check;
+ALTER TABLE card_events ADD CONSTRAINT card_events_action_check CHECK (
+  action IN ('View','Save contact','Call','Email','Website','Exchange','Facebook','Instagram','YouTube','WhatsApp')
+);
+ALTER TABLE card_events ADD COLUMN IF NOT EXISTS exchange_scope text;
+CREATE INDEX IF NOT EXISTS exchange_scope_expiry ON card_events(visited_at) WHERE exchange_scope IS NOT NULL;
+
+-- NULL means no portrait has been set. An empty string records an explicit removal.
+UPDATE contact_cards SET photo='/erce.webp'
+WHERE slug='erce' AND email='erce@telegrapher.com' AND photo IS NULL;
+UPDATE contact_cards SET photo='/emre.webp'
+WHERE slug='emre' AND email='emre@telegrapher.com' AND photo IS NULL;
