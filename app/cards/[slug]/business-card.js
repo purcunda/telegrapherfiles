@@ -30,6 +30,14 @@ function Share({ link, qr }) {
 }
 
 function Exchange({ card }) {
+  const [values, setValues] = useState({});
+  function field(name) {
+    return {
+      name,
+      value: values[name] ?? '',
+      onChange: event => setValues({ ...values, [name]: event.target.value })
+    };
+  }
   const [more, setMore] = useState(false);
   const [result, submit, pending] = useActionState(exchange, null);
   if (result?.success) return <div role="status">
@@ -41,15 +49,15 @@ function Exchange({ card }) {
     <input type="hidden" name="slug" value={card.slug}/>
     <h2>Let’s connect!</h2>
     <p>Share your contact information with<br/><strong>{card.first_name}</strong></p>
-    <input name="name" aria-label="Name" placeholder="Name" autoComplete="name" required maxLength={100}/>
+    <input {...field('name')} aria-label="Name" placeholder="Name" autoComplete="name" required maxLength={100}/>
     <div className={styles.pair}>
-      <input name="email" aria-label="Email" placeholder="Email" type="email" autoComplete="email" maxLength={254}/>
+      <input {...field('email')} aria-label="Email" placeholder="Email" type="email" autoComplete="email" maxLength={254}/>
       <span>or</span>
-      <input name="phone" aria-label="Phone number" placeholder="Phone number" type="tel" autoComplete="tel" maxLength={32}/>
+      <input {...field('phone')} aria-label="Phone number" placeholder="Phone number" type="tel" autoComplete="tel" maxLength={32}/>
     </div>
     {more ? <>
-      <input name="company" aria-label="Company" placeholder="Company" autoComplete="organization" maxLength={120}/>
-      <input name="notes" aria-label="Notes" placeholder="Notes" maxLength={500}/>
+      <input {...field('company')} aria-label="Company" placeholder="Company" autoComplete="organization" maxLength={120}/>
+      <input {...field('notes')} aria-label="Notes" placeholder="Notes" maxLength={500}/>
     </> : <button type="button" onClick={() => setMore(true)}>+ Add more information</button>}
     {result?.error && <p role="alert">{result.error}</p>}
     <button type="submit" disabled={pending}>{pending ? 'Connecting…' : 'Connect'}</button>
