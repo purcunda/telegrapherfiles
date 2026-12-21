@@ -16,16 +16,16 @@
 }
 
 /* The individual card has its own navigation and fills the phone viewport. */
-:global(body):has(> .card) { background: white; }
+:global(body):has(> .card) { background: #000; }
 :global(body):has(> .card) > :global(header),
 :global(body):has(> .card) > :global(footer) { display: none; }
 .card {
-  --orange: #ff8000;
+  --card-background: #000;
   position: relative;
   max-width: 444px;
   padding: 0;
   font: 15px Lato, sans-serif;
-  background: var(--orange);
+  background: var(--card-background);
   color: white;
   overflow-wrap: anywhere;
 }
@@ -45,7 +45,7 @@
   position: relative;
   margin-top: -48px;
   padding: 39px 20px max(48px, env(safe-area-inset-bottom));
-  background: var(--orange);
+  background: var(--card-background);
   border-radius: 36px 36px 0 0;
   min-height: calc(100svh - min(100vw, 444px) + 48px);
 }
@@ -65,7 +65,7 @@
 }
 .buttons :is(a,button):hover { background: #ffffff23; }
 .social { display: flex; justify-content: center; gap: 8px; margin-top: 24px; }
-.social a { display: grid; place-items: center; width: 44px; height: 44px; font-size: 24px; color: #ffecd9; }
+.social a { display: grid; place-items: center; width: 44px; height: 44px; font-size: 24px; color: #fff; }
 .dialog {
   inset: auto 0 0;
   margin: 0 auto;
@@ -110,7 +110,7 @@
 .pair span { flex: none; white-space: nowrap; }
 .exchange button { padding: 26px 0; color: #606467; font-size: 15px; }
 .exchange button[type=submit] {
-  background: var(--orange);
+  background: var(--card-background);
   color: white;
   font-size: 17px;
   border-radius: 30px;

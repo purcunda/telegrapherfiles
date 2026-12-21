@@ -23,9 +23,9 @@ function Share({ link, qr }) {
     <button onClick={copy}><FiCopy/> <span aria-live="polite">{copied || 'Copy link'}</span></button>
     <a href={'sms:?body=' + encoded}><FiMessageSquare/>Text this card</a>
     <a href={'mailto:?body=' + encoded}><FiMail/>Email this card</a>
-    <a href={'https://wa.me/?text=' + encoded}><FaWhatsapp color="#21ae55"/>Send via WhatsApp</a>
-    <a href={'fb-messenger://share/?link=' + encoded}><FaFacebookMessenger color="#526aff"/>Send via Messenger</a>
-    <a href={'https://www.linkedin.com/sharing/share-offsite/?url=' + encoded}><FaLinkedin color="#0077b5"/>Send via LinkedIn</a>
+    <a href={'https://wa.me/?text=' + encoded}><FaWhatsapp/>Send via WhatsApp</a>
+    <a href={'fb-messenger://share/?link=' + encoded}><FaFacebookMessenger/>Send via Messenger</a>
+    <a href={'https://www.linkedin.com/sharing/share-offsite/?url=' + encoded}><FaLinkedin/>Send via LinkedIn</a>
   </div>;
 }
 
