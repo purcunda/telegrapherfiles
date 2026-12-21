@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import Photo from './photo';
 import QRCode from 'qrcode';
 import { authorized } from '@/lib/auth';
 import { db, baseUrl } from '@/lib/db';
@@ -18,6 +19,7 @@ function CardForm({ card }) {
     <label>Last name<input required name="last_name" maxLength={100} defaultValue={card?.last_name}/></label>
     <label>Phone with country code<input required type="tel" name="phone" maxLength={32} defaultValue={card?.phone}/></label>
     <label>Work email<input required type="email" name="email" maxLength={254} defaultValue={card?.email}/></label>
+    <Photo hasPhoto={card?.has_photo}/>
     <label>Publish on the public directory and direct link
       <input type="checkbox" name="published" defaultChecked={card?.published ?? true}/>
     </label>
@@ -44,7 +46,7 @@ export default async function Cards({ searchParams }) {
   if (user.role !== 'admin') return <main>Access denied.</main>;
   const { filter, before, saved, error } = await searchParams;
   const sql = db();
-  const cards = await sql`SELECT * FROM contact_cards ORDER BY first_name,last_name`;
+  const cards = await sql`SELECT slug,first_name,last_name,title,phone,email,published,photo IS NOT NULL AS has_photo FROM contact_cards ORDER BY first_name,last_name`;
   const selected = filter === 'team' || cards.some(c => c.slug === filter) ? filter : '';
   const cursor = typeof before === 'string' && /^\d{1,18}$/.test(before) ? before : null;
   const events = await sql`SELECT * FROM card_events
@@ -83,7 +85,13 @@ export default async function Cards({ searchParams }) {
           <thead><tr><th>UTC</th><th>Card</th><th>Action</th><th>Approx. location</th><th>Device</th><th>Source</th><th>Traffic</th></tr></thead>
           <tbody>{events.slice(0,50).map(event => <tr key={event.id}>
             <td>{new Date(event.visited_at).toISOString().slice(0,19).replace('T',' ')}</td>
-            <td>{event.slug ?? 'Team'}</td><td>{event.action}</td>
+            <td>{event.slug ?? 'Team'}</td><td>{event.action}
+              {event.contact_name && <div className="break">
+                <strong>{event.contact_name}</strong>
+                {[event.contact_email,event.contact_phone,event.company,event.notes].map((value,index) =>
+                  value && <small key={index}>{value}</small>)}
+              </div>}
+            </td>
             <td>{[event.city,event.region,event.country].filter(Boolean).join(', ') || '—'}</td>
             <td>{event.device}<small>{[event.browser,event.os,event.language].filter(Boolean).join(' · ')}</small></td>
             <td>{event.source}<small>{event.referrer_host}</small></td><td>{event.traffic_class}</td>

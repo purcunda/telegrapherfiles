@@ -1,5 +1,6 @@
 'use server';
 
+import sharp from 'sharp';
 import { redirect } from 'next/navigation';
 import { authorized } from '@/lib/auth';
 import { dialNumber } from '@/lib/cards';
@@ -22,12 +23,26 @@ export async function saveCard(form) {
     && email.length <= 254 && /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(email);
   if (!valid) redirect('/admin/cards?error=invalid');
 
+  let photo = null;
+  const data = field('photo');
+  if (data) {
+    if (!data.startsWith('data:image/jpeg;base64,') || data.length > 850000) redirect('/admin/cards?error=invalid');
+    try {
+      const jpeg = Buffer.from(data.split(',')[1], 'base64');
+      if (jpeg.readUInt16BE() !== 0xffd8) throw new Error('Invalid photo');
+      const image = await sharp(jpeg, { limitInputPixels: 1000000 }).resize(800,800).grayscale().webp().toBuffer();
+      photo = 'data:image/webp;base64,' + image.toString('base64');
+    } catch {
+      redirect('/admin/cards?error=invalid');
+    }
+  }
   const sql = db();
   const changed = form.has('edit')
     ? await sql`UPDATE contact_cards SET first_name=${first},last_name=${last},title=${title},
+        photo=CASE WHEN ${form.has('remove_photo')} THEN NULL ELSE COALESCE(${photo},photo) END,
         phone=${phone},email=${email},published=${published} WHERE slug=${slug} RETURNING slug`
-    : await sql`INSERT INTO contact_cards(slug,first_name,last_name,title,phone,email,published)
-        VALUES (${slug},${first},${last},${title},${phone},${email},${published})
+    : await sql`INSERT INTO contact_cards(slug,first_name,last_name,title,phone,email,published,photo)
+        VALUES (${slug},${first},${last},${title},${phone},${email},${published},${photo})
         ON CONFLICT DO NOTHING RETURNING slug`;
   redirect(changed.length ? '/admin/cards?saved=' + slug : '/admin/cards?error=conflict');
 }

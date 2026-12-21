@@ -3,7 +3,10 @@ import { notFound } from 'next/navigation';
 import { after } from 'next/server';
 import { db, baseUrl } from '@/lib/db';
 import { dialNumber, getCard, logCardEvent } from '@/lib/cards';
-import ContactLink from './contact-link';
+import QRCode from 'qrcode';
+import BusinessCard from './business-card';
+import '@fontsource/lato/400.css';
+import '@fontsource/lato/700.css';
 import styles from './style.module.css';
 
 export const metadata = { title: 'Contacts | Telegrapher', description: 'Connect with the Telegrapher team.' };
@@ -37,16 +40,7 @@ export default async function Contacts({ params, searchParams }) {
     </section>
   </main>;
 
-  return <main className={styles.wrap}>
-    <a href="/cards/team" className="subtle">← All contacts</a>
-    <section className="panel">
-      <div className={styles.mark} aria-hidden="true">{card.first_name[0]}{card.last_name[0]}</div>
-      <h1>{card.first_name} {card.last_name}</h1>
-      <p>{card.title} · Telegrapher</p>
-      <a className={styles.save} href={`/cards/${slug}/save`}>Save contact ↓</a>
-      <ContactLink slug={slug} action="Call" href={'tel:' + dialNumber(card.phone)}>{card.phone}</ContactLink>
-      <ContactLink slug={slug} action="Email" href={'mailto:' + encodeURIComponent(card.email).replace('%40', '@')}>{card.email}</ContactLink>
-      <ContactLink slug={slug} action="Website" href="https://telegrapher.com/">telegrapher.com</ContactLink>
-    </section>
-  </main>;
+  const link = new URL('/cards/' + slug, baseUrl()).href;
+  const qr = await QRCode.toDataURL(link + '?src=qr', { width: 480, margin: 4 });
+  return <BusinessCard card={card} phone={dialNumber(card.phone)} link={link} qr={qr}/>;
 }
