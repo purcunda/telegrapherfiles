@@ -75,3 +75,5 @@ CREATE INDEX IF NOT EXISTS exchange_scope_expiry ON card_events(visited_at) WHER
 -- NULL means no portrait has been set. An empty string records an explicit removal.
 UPDATE contact_cards SET photo='/erce.webp'
 WHERE slug='erce' AND email='erce@telegrapher.com' AND photo IS NULL;
+UPDATE contact_cards SET photo='/emre.webp'
+WHERE slug='emre' AND email='emre@telegrapher.com' AND photo IS NULL;
