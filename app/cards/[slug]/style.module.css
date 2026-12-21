@@ -82,6 +82,7 @@
 .inner h2 { font: 700 22px Lato,sans-serif; letter-spacing: normal; margin: 0; }
 .inner p { color: #151515; font-size: 17px; line-height: 1.3; margin: 8px 0 18px; }
 .inner button, .inner a { color: #141414; }
+.share h2 { padding-inline: 22px; }
 .share img { margin: 16px auto; }
 .share a, .share button {
   display: flex;
