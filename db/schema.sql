@@ -67,7 +67,7 @@ ALTER TABLE card_events ADD COLUMN IF NOT EXISTS company text;
 ALTER TABLE card_events ADD COLUMN IF NOT EXISTS notes text;
 ALTER TABLE card_events DROP CONSTRAINT IF EXISTS card_events_action_check;
 ALTER TABLE card_events ADD CONSTRAINT card_events_action_check CHECK (
-  action IN ('View','Save contact','Call','Email','Website','Exchange','Facebook','Instagram','YouTube','WhatsApp')
+  action IN ('View','Save contact','Call','Email','Website','Brochure','Exchange','Facebook','Instagram','YouTube','WhatsApp')
 );
 ALTER TABLE card_events ADD COLUMN IF NOT EXISTS exchange_scope text;
 CREATE INDEX IF NOT EXISTS exchange_scope_expiry ON card_events(visited_at) WHERE exchange_scope IS NOT NULL;

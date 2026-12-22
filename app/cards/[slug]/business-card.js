@@ -93,6 +93,10 @@ export default function BusinessCard({ card, phone, link, qr }) {
         <a href={`/cards/${card.slug}/save`}>Save contact</a>
         <a href={'tel:' + phone} onClick={() => track('Call')}>Call me</a>
         <a href={'mailto:' + encodeURIComponent(card.email).replace('%40', '@')} onClick={() => track('Email')}>Email me</a>
+        <div className={styles.resources}>
+          <a href="https://telegrapher.com/" onClick={() => track('Website')}>Website</a>
+          <a href="https://files.telegrapher.com/brochure" onClick={() => track('Brochure')}>Brochure</a>
+        </div>
       </div>
       <div className={styles.social}>
         <a aria-label="Facebook" href="https://www.facebook.com/telegrapherloudspeakers/" onClick={() => track('Facebook')}><FaFacebook/></a>
