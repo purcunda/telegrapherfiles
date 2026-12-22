@@ -65,7 +65,7 @@ function Exchange({ card }) {
   </form>;
 }
 
-export default function BusinessCard({ card, phone, link, qr }) {
+export default function BusinessCard({ hasBrochure, card, phone, link, qr }) {
   const dialog = useRef(null);
   const [sheet, setSheet] = useState(null);
   function open(name) {
@@ -93,9 +93,9 @@ export default function BusinessCard({ card, phone, link, qr }) {
         <a href={`/cards/${card.slug}/save`}>Save contact</a>
         <a href={'tel:' + phone} onClick={() => track('Call')}>Call me</a>
         <a href={'mailto:' + encodeURIComponent(card.email).replace('%40', '@')} onClick={() => track('Email')}>Email me</a>
-        <div className={styles.resources}>
+        <div className={hasBrochure ? styles.resources : styles.buttons}>
           <a href="https://telegrapher.com/" onClick={() => track('Website')}>Website</a>
-          <a href="https://files.telegrapher.com/brochure" onClick={() => track('Brochure')}>Brochure</a>
+          {hasBrochure && <a href="https://files.telegrapher.com/brochure" onClick={() => track('Brochure')}>Brochure</a>}
         </div>
       </div>
       <div className={styles.social}>
