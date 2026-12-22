@@ -55,6 +55,7 @@
 .identity a { display: grid; place-items: center; width: clamp(96px, calc(60vw - 96px), 152px); height: 52px; border-radius: 8px; background: var(--card-background); flex: none; }
 .identity img { width: 100%; height: auto; filter: brightness(0) invert(1); }
 .buttons { display: grid; gap: 16px; }
+.resources { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .buttons a, .buttons button {
   display: grid;
   place-items: center;

@@ -1,3 +1,4 @@
+import { activateScheduled } from '@/lib/enterprise';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { after } from 'next/server';
@@ -40,7 +41,11 @@ export default async function Contacts({ params, searchParams }) {
     </section>
   </main>;
 
+  await activateScheduled().catch(error => console.warn('[schedule] unavailable', error?.name));
+  const [brochure] = await db()`SELECT a.slug FROM assets a
+    JOIN versions v ON v.id=a.active_version AND v.slug=a.slug
+    WHERE a.slug='brochure' AND a.published AND a.archived_at IS NULL`;
   const link = new URL('/cards/' + slug, baseUrl()).href;
   const qr = await QRCode.toDataURL(link + '?src=qr', { width: 480, margin: 4 });
-  return <BusinessCard card={card} phone={dialNumber(card.phone)} link={link} qr={qr}/>;
+  return <BusinessCard hasBrochure={Boolean(brochure)} card={card} phone={dialNumber(card.phone)} link={link} qr={qr}/>;
 }
