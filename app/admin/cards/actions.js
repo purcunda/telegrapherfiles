@@ -31,7 +31,7 @@ export async function saveCard(form) {
     try {
       const jpeg = Buffer.from(data.split(',')[1], 'base64');
       if (jpeg.readUInt16BE() !== 0xffd8) throw new Error('Invalid photo');
-      const image = await sharp(jpeg, { limitInputPixels: 1000000 }).rotate().resize(800, 800, { position: 'top' }).grayscale().webp().toBuffer();
+      const image = await sharp(jpeg, { limitInputPixels: 1000000 }).rotate().resize(800, 800, { fit: 'inside', withoutEnlargement: true }).grayscale().webp().toBuffer();
       photo = 'data:image/webp;base64,' + image.toString('base64');
     } catch {
       return { error: 'Choose a valid portrait image.' };
