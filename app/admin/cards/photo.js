@@ -25,10 +25,10 @@ export default function Photo({ hasPhoto }) {
     try {
       const image = await createImageBitmap(file);
       const canvas = document.createElement('canvas');
-      const side = Math.min(image.width, image.height);
-      canvas.width = canvas.height = Math.min(900, side);
-      canvas.getContext('2d').drawImage(image, (image.width-side)/2, (image.height-side)/2,
-        side, side, 0, 0, canvas.width, canvas.height);
+      const scale = Math.min(1, 900 / Math.max(image.width, image.height));
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
       image.close();
       setPhoto(canvas.toDataURL('image/jpeg', 0.83));
       input.current.setCustomValidity('');
@@ -41,11 +41,11 @@ export default function Photo({ hasPhoto }) {
   }
 
   return <div>
-    <label>Portrait (square crop)
+    <label>Portrait
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={prepare} aria-busy={busy}/>
     </label>
     <input type="hidden" name="photo" value={photo}/>
-    {photo && <img width="96" height="96" src={photo} alt="Cropped portrait" style={{filter:'grayscale(1)'}}/>}
+    {photo && <img width="96" src={photo} alt="Portrait preview" style={{filter:'grayscale(1)'}}/>}
     {hasPhoto && !photo && <label>Remove existing portrait<input type="checkbox" name="remove_photo"/></label>}
   </div>;
 }
