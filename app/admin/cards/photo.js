@@ -27,7 +27,7 @@ export default function Photo({ hasPhoto }) {
       const canvas = document.createElement('canvas');
       const side = Math.min(image.width, image.height);
       canvas.width = canvas.height = Math.min(900, side);
-      canvas.getContext('2d').drawImage(image, (image.width-side)/2, (image.height-side)/2,
+      canvas.getContext('2d').drawImage(image, (image.width - side) / 2, 0,
         side, side, 0, 0, canvas.width, canvas.height);
       image.close();
       setPhoto(canvas.toDataURL('image/jpeg', 0.83));
@@ -41,7 +41,7 @@ export default function Photo({ hasPhoto }) {
   }
 
   return <div>
-    <label>Portrait (square crop)
+    <label>Portrait (top-aligned square crop)
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={prepare} aria-busy={busy}/>
     </label>
     <input type="hidden" name="photo" value={photo}/>
