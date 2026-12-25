@@ -77,7 +77,3 @@ UPDATE contact_cards SET photo='/erce.webp'
 WHERE slug='erce' AND email='erce@telegrapher.com' AND photo IS NULL;
 UPDATE contact_cards SET photo='/emre.webp'
 WHERE slug='emre' AND email='emre@telegrapher.com' AND photo IS NULL;
--- Only replace Özlem's original center crop, preserving subsequent admin edits.
-UPDATE contact_cards SET photo='/ozlem.webp'
-WHERE slug='name' AND first_name='Özlem' AND last_name='Kaşlıoğlu'
-  AND md5(photo)='43d88bebbe72e57f9a6f7a0e56bfbcda';
