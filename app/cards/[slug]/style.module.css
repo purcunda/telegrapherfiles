@@ -30,7 +30,7 @@
   overflow-wrap: anywhere;
 }
 .card button { font-family: inherit; border: none; padding: 0; background: none; color: inherit; }
-.photo { display: block; width: 100%; height: auto; filter: grayscale(1); }
+.photo { display: block; width: 100%; height: auto; min-height: 112px; object-fit: contain; filter: grayscale(1); }
 .menu, .close {
   display: grid;
   place-items: center;
